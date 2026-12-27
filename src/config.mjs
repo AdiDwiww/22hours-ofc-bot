@@ -1,0 +1,79 @@
+export const CONFIG = {
+  GUILD_ID: "1489994365173764176",
+  OWNER_ID: "1134536891304247316",
+  SERVER_NAME: "22Hours Ofc",
+  ICON_URL:
+    "https://cdn.discordapp.com/icons/1489994365173764176/6f3add8896e848400a66ffa9a665ca66.png?size=128",
+  TIMEZONE: "Asia/Jakarta",
+
+  ROLES: {
+    FOUNDER: "1586359986118991953",
+    ADMIN: "1586359988698349608",
+    MODERATOR: "1586359990657093653",
+    INNER_CIRCLE: "1586359993085464658",
+    MEMBER: "1586359994935414865",
+    BOTS: "1586359997087088682",
+  },
+
+  CHANNELS: {
+    WELCOME: "1586360832932053042",
+    ANNOUNCEMENTS: "1489994367375638781",
+    GUIDE: "1489994367375638782",
+    LOUNGE: "1489994367375638786",
+    FORMAL: "1489994367375638785",
+    VIDEO_LUCU: "1489994367375638784",
+    GALERI: "1586360846165213236",
+    BOT_COMMANDS: "1489994367375638780",
+    STAFF_ROOM: "1586360863445614732",
+    SERVER_LOGS: "1586360865152704582",
+    VC_NONGKRONG: "1586360850300543038",
+    VC_LIGA_SUBUH: "1489994367375638788",
+    VC_PODCAST: "1489994367648399360",
+    VC_MUSIC: "1586360858487947284",
+    VC_AFK: "1586360861025509426",
+  },
+
+  COLORS: {
+    GOLD: 0xd4af37,
+    SAGE: 0x81b29a,
+    BLUE: 0x6c8ead,
+    SLATE: 0x2b2d31,
+  },
+
+  VOICE_NOTIFY: {
+    // Channel yang MEMICU pengiriman DM baru (khusus voice ngobrol)
+    TRIGGER_CHANNEL_IDS: [
+      "1586360850300543038", // ☕ │ Nongkrong
+      "1489994367375638788", // 🌙 │ Liga Subuh
+      "1489994367648399360", // 🎙️ │ Podcast
+    ],
+    // Semua voice non-AFK yang ikut ditampilkan di kartu live jika ada penghuninya
+    DISPLAY_CHANNEL_IDS: [
+      "1586360850300543038", // ☕ │ Nongkrong
+      "1489994367375638788", // 🌙 │ Liga Subuh
+      "1489994367648399360", // 🎙️ │ Podcast
+      "1586360858487947284", // 🎧 │ Music Room
+    ],
+    CONFIRM_DELAY_MS: 10_000, // Tunggu 10 detik biar tidak salah klik
+    SESSION_COOLDOWN_MS: 30 * 60_000, // 30 menit sebelum buat pesan DM baru
+    EDIT_DEBOUNCE_MS: 2_000, // Gabungkan update cepat dalam 2 detik
+    SEND_SPACING_MS: 350, // Jeda aman antar kirim DM
+    EDIT_SPACING_MS: 250, // Jeda aman antar edit DM
+  },
+
+  PROGRESSION: {
+    CHAT_XP: 15,
+    CHAT_COOLDOWN_MS: 60_000,
+    VOICE_XP_PER_5_MIN: 10,
+    VOICE_STREAK_MIN_MINUTES: 5,
+    INNER_CIRCLE: {
+      XP: 500,
+      STREAK: 10,
+    },
+    MODERATOR: {
+      XP: 1500,
+      STREAK: 25,
+      MAX_QUOTA: 3,
+    },
+  },
+};

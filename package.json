@@ -1,0 +1,19 @@
+{
+  "name": "22hours-ofc-bot",
+  "version": "1.0.0",
+  "description": "Server Studio — Custom XP, Voice Streak & Live Voice DM bot for 22Hours Ofc",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "pack": "node scripts/pack-deploy.mjs",
+    "audit": "node scripts/audit.mjs",
+    "update-guide": "node scripts/update-guide.mjs"
+  },
+  "dependencies": {
+    "discord.js": "^14.18.0"
+  }
+}
