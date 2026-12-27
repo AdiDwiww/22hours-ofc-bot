@@ -25,6 +25,11 @@ import {
 import { VoiceNotifier, VOICE_DM_TOGGLE_ID } from "./voiceNotifier.mjs";
 import { VoiceStayManager } from "./voiceStay.mjs";
 import {
+  buildDailyRecapEmbeds,
+  checkAndPostDailyRecap,
+  postDailyRecap,
+} from "./dailyRecap.mjs";
+import {
   seedDefaultBirthdays,
   checkAndCelebrateBirthdays,
   buildBirthdayListEmbed,
@@ -155,6 +160,16 @@ const slashCommands = [
     .addSubcommand((sub) =>
       sub.setName("off").setDescription("Keluarkan bot Server Studio dari voice channel")
     ),
+  new SlashCommandBuilder()
+    .setName("rekap-harian")
+    .setDescription("[Khusus Founder] Preview atau kirim manual papan Leaderboard & Progres Harian")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addBooleanOption((opt) =>
+      opt
+        .setName("kirim")
+        .setDescription("True = langsung kirim ke 🔔┃announcements (default: False / preview privat)")
+        .setRequired(false)
+    ),
 ].map((c) => c.toJSON());
 
 async function registerSlashCommands(appId) {
@@ -261,6 +276,12 @@ client.once(Events.ClientReady, async (c) => {
     console.error("[commands] Gagal mendaftarkan slash commands:", err.message);
   }
 
+  if (VERIFY_ONLY) {
+    console.log("[verify] Verifikasi koneksi Gateway & pendaftaran slash commands BERHASIL!");
+    await client.destroy();
+    process.exit(0);
+  }
+
   // Warm member cache once on startup so /leaderboard & /rank never hit Gateway Opcode 8 rate limits
   const guild = c.guilds.cache.get(CONFIG.GUILD_ID);
   if (guild) {
@@ -272,15 +293,12 @@ client.once(Events.ClientReady, async (c) => {
     await checkAndCelebrateBirthdays(guild, store).catch((err) => {
       console.error("[birthday] Error cek awal:", err.message);
     });
+    await checkAndPostDailyRecap(guild, store).catch((err) => {
+      console.error("[daily-recap] Error cek awal:", err.message);
+    });
   }
 
-  if (VERIFY_ONLY) {
-    console.log("[verify] Verifikasi koneksi Gateway & pendaftaran slash commands BERHASIL!");
-    await client.destroy();
-    process.exit(0);
-  }
-
-  // 1-minute ticker for Voice XP, Daily Voice Streak, Bot AFK check, & 00:00 WIB Birthday celebration
+  // 1-minute ticker for Voice XP, Daily Voice Streak, Bot AFK check, Daily Recap & Birthday (00:00 WIB)
   voiceInterval = setInterval(async () => {
     try {
       const guild = client.guilds.cache.get(CONFIG.GUILD_ID);
@@ -290,6 +308,10 @@ client.once(Events.ClientReady, async (c) => {
 
       await checkAndCelebrateBirthdays(guild, store).catch((err) => {
         console.error("[birthday-tick] Error:", err.message);
+      });
+
+      await checkAndPostDailyRecap(guild, store).catch((err) => {
+        console.error("[daily-recap-tick] Error:", err.message);
       });
 
       const activeMembers = [];
@@ -612,6 +634,33 @@ client.on(Events.InteractionCreate, async (interaction) => {
         });
         return;
       }
+    }
+
+    if (interaction.commandName === "rekap-harian") {
+      if (interaction.user.id !== CONFIG.OWNER_ID) {
+        await interaction.reply({
+          content: "⛔ Perintah `/rekap-harian` hanya dapat digunakan oleh Founder.",
+          flags: MessageFlags.Ephemeral,
+        });
+        return;
+      }
+
+      const sendNow = interaction.options.getBoolean("kirim") ?? false;
+      if (sendNow) {
+        await postDailyRecap(interaction.guild, store);
+        await interaction.reply({
+          content: `✅ Papan Leaderboard & Progres Harian berhasil dikirim ke <#${CONFIG.CHANNELS.ANNOUNCEMENTS}>.`,
+          flags: MessageFlags.Ephemeral,
+        });
+      } else {
+        const embeds = await buildDailyRecapEmbeds(interaction.guild, store);
+        await interaction.reply({
+          content: "*(Preview Papan Leaderboard & Progres Harian — hanya tampil ke kamu)*",
+          embeds,
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+      return;
     }
   } catch (err) {
     console.error(`[interaction:${interaction.commandName}] Error:`, err);

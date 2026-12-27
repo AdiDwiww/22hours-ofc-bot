@@ -45,7 +45,13 @@ export function getPreviousDateString(dateStr) {
 
 export class ProgressStore {
   constructor() {
-    this.data = { users: {}, birthdays: {}, voiceSession: null, botAfkVoice: null };
+    this.data = {
+      users: {},
+      birthdays: {},
+      voiceSession: null,
+      botAfkVoice: null,
+      lastDailyReportDate: null,
+    };
     this.load();
   }
 
@@ -59,6 +65,7 @@ export class ProgressStore {
           birthdays: parsed.birthdays && typeof parsed.birthdays === "object" ? parsed.birthdays : {},
           voiceSession: parsed.voiceSession && typeof parsed.voiceSession === "object" ? parsed.voiceSession : null,
           botAfkVoice: parsed.botAfkVoice && typeof parsed.botAfkVoice === "object" ? parsed.botAfkVoice : null,
+          lastDailyReportDate: typeof parsed.lastDailyReportDate === "string" ? parsed.lastDailyReportDate : null,
         };
       }
     } catch (err) {
@@ -162,6 +169,15 @@ export class ProgressStore {
 
   setBotAfkVoice(config) {
     this.data.botAfkVoice = config;
+    this.save();
+  }
+
+  getLastDailyReportDate() {
+    return this.data.lastDailyReportDate ?? null;
+  }
+
+  setLastDailyReportDate(dateStr) {
+    this.data.lastDailyReportDate = dateStr;
     this.save();
   }
 
