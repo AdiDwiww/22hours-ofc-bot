@@ -76,7 +76,9 @@ export function buildUnifiedVoiceInvitePayload(occupiedChannels, isMuted = false
   if (isActive) {
     const headline =
       occupiedChannels.length === 1
-        ? `🟢  Ada yang nongkrong di ${occupiedChannels[0].channel.name}`
+        ? occupiedChannels[0].channel.id === CONFIG.CHANNELS.VC_MOVIE
+          ? `🟢  Ada sesi nobar di ${occupiedChannels[0].channel.name}`
+          : `🟢  Ada yang nongkrong di ${occupiedChannels[0].channel.name}`
         : `🟢  ${occupiedChannels.length} Voice Channel sedang aktif!`;
 
     embed
@@ -126,9 +128,9 @@ export function buildUnifiedVoiceInvitePayload(occupiedChannels, isMuted = false
   } else {
     row.addComponents(
       new ButtonBuilder()
-        .setLabel("☕ Buka Nongkrong")
+        .setLabel("🌙 Buka Liga Subuh")
         .setStyle(ButtonStyle.Link)
-        .setURL(`https://discord.com/channels/${CONFIG.GUILD_ID}/${CONFIG.CHANNELS.VC_NONGKRONG}`)
+        .setURL(`https://discord.com/channels/${CONFIG.GUILD_ID}/${CONFIG.CHANNELS.VC_LIGA_SUBUH}`)
     );
   }
 

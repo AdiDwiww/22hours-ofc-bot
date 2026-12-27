@@ -66,10 +66,10 @@ async function main() {
           {
             name: "✦  Voice Lounge  *(96 kbps)*",
             value: [
-              `<#${CONFIG.CHANNELS.VC_NONGKRONG}> — Ngobrol santai harian`,
               `<#${CONFIG.CHANNELS.VC_LIGA_SUBUH}> — Sesi malam & begadang bareng`,
               `<#${CONFIG.CHANNELS.VC_PODCAST}> — Ngobrol panjang & sesi podcast`,
-              `<#${CONFIG.CHANNELS.VC_MUSIC}> — Dengerin musik bareng Jockie Music`,
+              `<#${CONFIG.CHANNELS.VC_MOVIE}> — Nobar film, series, anime, & nonton bareng (HD)`,
+              `<#${CONFIG.CHANNELS.VC_MUSIC}> — Dengerin musik 24/7 bareng Lofi Radio`,
               `<#${CONFIG.CHANNELS.VC_AFK}> — Ruang istirahat saat sedang AFK`,
             ].join("\n"),
           },

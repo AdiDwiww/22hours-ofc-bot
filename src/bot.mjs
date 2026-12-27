@@ -518,7 +518,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       await interaction.reply({
         content: nowMuted
           ? "🔕 Notifikasi DM ajakan join voice untuk akunmu sekarang **dimatikan**. Jalankan `/notif-voice` lagi kapan saja untuk menyalakannya kembali."
-          : "🔔 Notifikasi DM ajakan join voice untuk akunmu sekarang **aktif**! Kamu akan mendapat kartu live saat ada yang mulai nongkrong di `☕ │ Nongkrong`, `🌙 │ Liga Subuh`, atau `🎙️ │ Podcast`.",
+          : "🔔 Notifikasi DM ajakan join voice untuk akunmu sekarang **aktif**! Kamu akan mendapat kartu live saat ada yang mulai nongkrong/nobar di `🌙 │ Liga Subuh`, `🎙️ │ Podcast`, atau `🎬 │ Movie`.",
         flags: MessageFlags.Ephemeral,
       });
       return;

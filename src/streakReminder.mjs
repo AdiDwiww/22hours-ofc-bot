@@ -50,9 +50,9 @@ export function buildStreakReminderPayload(member, effectiveStreak, todayMins) {
       .setStyle(ButtonStyle.Link)
       .setURL(`https://discord.com/channels/${CONFIG.GUILD_ID}/${CONFIG.CHANNELS.VC_LIGA_SUBUH}`),
     new ButtonBuilder()
-      .setLabel("☕ Nongkrong")
+      .setLabel("🎬 Movie")
       .setStyle(ButtonStyle.Link)
-      .setURL(`https://discord.com/channels/${CONFIG.GUILD_ID}/${CONFIG.CHANNELS.VC_NONGKRONG}`),
+      .setURL(`https://discord.com/channels/${CONFIG.GUILD_ID}/${CONFIG.CHANNELS.VC_MOVIE}`),
     new ButtonBuilder()
       .setCustomId(VOICE_DM_TOGGLE_ID)
       .setLabel("🔕 Matikan Notif")

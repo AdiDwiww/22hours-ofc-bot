@@ -33,7 +33,7 @@ export const CONFIG = {
     BOT_COMMANDS: "1489994367375638780",
     STAFF_ROOM: "1586360863445614732",
     SERVER_LOGS: "1586360865152704582",
-    VC_NONGKRONG: "1586360850300543038",
+    VC_MOVIE: "1586360850300543038",
     VC_LIGA_SUBUH: "1489994367375638788",
     VC_PODCAST: "1489994367648399360",
     VC_MUSIC: "1586360858487947284",
@@ -48,17 +48,17 @@ export const CONFIG = {
   },
 
   VOICE_NOTIFY: {
-    // Channel yang MEMICU pengiriman DM baru (khusus voice ngobrol)
+    // Channel yang MEMICU pengiriman DM baru (khusus voice ngobrol & nobar)
     TRIGGER_CHANNEL_IDS: [
-      "1586360850300543038", // ☕ │ Nongkrong
       "1489994367375638788", // 🌙 │ Liga Subuh
       "1489994367648399360", // 🎙️ │ Podcast
+      "1586360850300543038", // 🎬 │ Movie
     ],
     // Semua voice non-AFK yang ikut ditampilkan di kartu live jika ada penghuninya
     DISPLAY_CHANNEL_IDS: [
-      "1586360850300543038", // ☕ │ Nongkrong
       "1489994367375638788", // 🌙 │ Liga Subuh
       "1489994367648399360", // 🎙️ │ Podcast
+      "1586360850300543038", // 🎬 │ Movie
       "1586360858487947284", // 🎧 │ Music Room
     ],
     CONFIRM_DELAY_MS: 10_000, // Tunggu 10 detik biar tidak salah klik
