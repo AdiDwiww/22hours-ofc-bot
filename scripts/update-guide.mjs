@@ -62,8 +62,7 @@ async function main() {
           {
             name: "✦  Media & Utilitas",
             value: [
-              `<#${CONFIG.CHANNELS.SPILL_DONG}> — Forum galeri spill setup, kuliner, film, & random`,
-              `<#${CONFIG.CHANNELS.VIDEO_LUCU}> — Link video lucu, meme, & klip santai`,
+              `<#${CONFIG.CHANNELS.SPILL_DONG}> — Forum galeri spill setup, kuliner, film, video lucu, & random`,
               `<#${CONFIG.CHANNELS.GALERI}> — Foto momen, setup meja, makanan, & karya`,
               `<#${CONFIG.CHANNELS.BOT_COMMANDS}> — Khusus perintah bot (Jockie Music & Server Studio)`,
             ].join("\n"),
