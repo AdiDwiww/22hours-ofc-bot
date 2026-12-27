@@ -32,8 +32,12 @@ async function api(method, endpoint, body = undefined) {
 
 async function main() {
   const me = await api("GET", "/users/@me");
-  const msgs = await api("GET", `/channels/${CONFIG.CHANNELS.GUIDE}/messages?limit=10`);
-  const existingMsg = msgs.find((m) => m.author?.id === me.id);
+  const msgs = await api("GET", `/channels/${CONFIG.CHANNELS.GUIDE}/messages?limit=15`);
+  const existingMsg = msgs.find(
+    (m) =>
+      m.author?.id === me.id &&
+      !m.components?.some((row) => row.components?.some((c) => c.custom_id?.startsWith("selfrole:")))
+  );
 
   const payload = {
     embeds: [
