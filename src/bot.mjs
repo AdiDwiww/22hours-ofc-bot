@@ -16,7 +16,7 @@ import { loadEnv, ProgressStore, getWibDateString } from "./storage.mjs";
 import {
   evaluatePromotion,
   recordVoiceMinute,
-  buildRankEmbed,
+  buildRankReplyPayload,
   getModeratorCount,
   getGuildMembersCached,
   warmMemberCache,
@@ -25,7 +25,7 @@ import {
 import { VoiceNotifier, VOICE_DM_TOGGLE_ID } from "./voiceNotifier.mjs";
 import { VoiceStayManager } from "./voiceStay.mjs";
 import {
-  buildDailyRecapEmbeds,
+  buildDailyRecapPayload,
   checkAndPostDailyRecap,
   postDailyRecap,
 } from "./dailyRecap.mjs";
@@ -359,13 +359,13 @@ client.on(Events.MessageCreate, async (message) => {
 
   const content = (message.content || "").trim().toLowerCase();
   if (content === "!rank" || content === "!streak") {
-    const embed = await buildRankEmbed(message.guild, message.member, store);
-    await message.reply({ embeds: [embed] }).catch(() => {});
+    const payload = await buildRankReplyPayload(message.guild, message.member, store);
+    await message.reply(payload).catch(() => {});
     return;
   }
   if (content === "!lb" || content === "!leaderboard" || content === "!levels") {
-    const embed = await buildLeaderboardEmbed(message.guild);
-    await message.reply({ embeds: [embed] }).catch(() => {});
+    const payload = await buildDailyRecapPayload(message.guild, store);
+    await message.reply(payload).catch(() => {});
     return;
   }
 
@@ -446,18 +446,20 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
   try {
     if (interaction.commandName === "rank" || interaction.commandName === "streak") {
+      await interaction.deferReply();
       const targetUser = interaction.options.getUser("member") || interaction.user;
       const targetMember =
         interaction.guild.members.cache.get(targetUser.id) ??
         (await interaction.guild.members.fetch(targetUser.id));
-      const embed = await buildRankEmbed(interaction.guild, targetMember, store);
-      await interaction.reply({ embeds: [embed] });
+      const payload = await buildRankReplyPayload(interaction.guild, targetMember, store);
+      await interaction.editReply(payload);
       return;
     }
 
     if (interaction.commandName === "leaderboard") {
-      const embed = await buildLeaderboardEmbed(interaction.guild);
-      await interaction.reply({ embeds: [embed] });
+      await interaction.deferReply();
+      const payload = await buildDailyRecapPayload(interaction.guild, store);
+      await interaction.editReply(payload);
       return;
     }
 
@@ -646,18 +648,17 @@ client.on(Events.InteractionCreate, async (interaction) => {
       }
 
       const sendNow = interaction.options.getBoolean("kirim") ?? false;
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       if (sendNow) {
         await postDailyRecap(interaction.guild, store);
-        await interaction.reply({
-          content: `✅ Papan Leaderboard & Progres Harian berhasil dikirim ke <#${CONFIG.CHANNELS.ANNOUNCEMENTS}>.`,
-          flags: MessageFlags.Ephemeral,
+        await interaction.editReply({
+          content: `✅ Kartu visual Leaderboard & Progres Harian berhasil dikirim ke <#${CONFIG.CHANNELS.ANNOUNCEMENTS}>.`,
         });
       } else {
-        const embeds = await buildDailyRecapEmbeds(interaction.guild, store);
-        await interaction.reply({
-          content: "*(Preview Papan Leaderboard & Progres Harian — hanya tampil ke kamu)*",
-          embeds,
-          flags: MessageFlags.Ephemeral,
+        const payload = await buildDailyRecapPayload(interaction.guild, store);
+        await interaction.editReply({
+          content: "*(Preview Kartu Leaderboard & Progres Harian — hanya tampil ke kamu)*",
+          ...payload,
         });
       }
       return;

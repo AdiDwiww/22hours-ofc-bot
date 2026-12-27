@@ -1,6 +1,7 @@
-import { EmbedBuilder } from "discord.js";
+import { AttachmentBuilder, EmbedBuilder } from "discord.js";
 import { CONFIG } from "./config.mjs";
 import { getWibDateString, getPreviousDateString } from "./storage.mjs";
+import { renderRankCardPng } from "./cardRenderer.mjs";
 
 export function makeProgressBar(current, target, length = 12) {
   const ratio = Math.max(0, Math.min(1, target > 0 ? current / target : 1));
@@ -324,4 +325,48 @@ export async function buildRankEmbed(guild, targetMember, store) {
     });
 
   return embed;
+}
+
+export async function buildRankReplyPayload(guild, targetMember, store) {
+  const user = store.getUser(targetMember.id);
+  const today = getWibDateString();
+  const effectiveStreak = store.getEffectiveStreak(targetMember.id);
+  const todayMins = user.todayVoiceDate === today ? user.todayVoiceMinutes : 0;
+  const streakDoneToday = user.lastStreakDate === today;
+  const modCount = await getModeratorCount(guild);
+
+  const roleKey = targetMember.roles.cache.has(CONFIG.ROLES.FOUNDER)
+    ? "FOUNDER"
+    : targetMember.roles.cache.has(CONFIG.ROLES.ADMIN)
+      ? "ADMIN"
+      : targetMember.roles.cache.has(CONFIG.ROLES.MODERATOR)
+        ? "MODERATOR"
+        : targetMember.roles.cache.has(CONFIG.ROLES.INNER_CIRCLE)
+          ? "INNER_CIRCLE"
+          : "MEMBER";
+
+  try {
+    const pngBuffer = await renderRankCardPng({
+      displayName: targetMember.displayName,
+      avatarUrl: targetMember.displayAvatarURL?.({ extension: "png", size: 256 }) ?? null,
+      roleKey,
+      xp: user.xp,
+      level: getXpLevel(user.xp),
+      streak: effectiveStreak,
+      bestStreak: user.bestVoiceStreak,
+      todayVoiceMinutes: todayMins,
+      streakDoneToday,
+      messagesCount: user.messagesCount,
+      totalVoiceMinutes: user.totalVoiceMinutes,
+      modCount,
+      maxModQuota: CONFIG.PROGRESSION.MODERATOR.MAX_QUOTA,
+      formatVoiceDuration,
+    });
+    const attachment = new AttachmentBuilder(pngBuffer, { name: "22hours-profile.png" });
+    return { files: [attachment] };
+  } catch (err) {
+    console.error("[rank-card] Render PNG gagal, fallback ke embed:", err.message);
+    const embed = await buildRankEmbed(guild, targetMember, store);
+    return { embeds: [embed] };
+  }
 }
