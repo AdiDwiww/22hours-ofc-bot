@@ -1,12 +1,11 @@
-import { AttachmentBuilder, EmbedBuilder } from "discord.js";
+import { EmbedBuilder } from "discord.js";
 import { CONFIG } from "./config.mjs";
 import { getWibDateString, getPreviousDateString } from "./storage.mjs";
-import { renderRankCardPng } from "./cardRenderer.mjs";
 
-export function makeProgressBar(current, target, length = 12) {
+export function makeProgressBar(current, target, length = 10) {
   const ratio = Math.max(0, Math.min(1, target > 0 ? current / target : 1));
   const filled = Math.round(ratio * length);
-  return `${"█".repeat(filled)}${"░".repeat(length - filled)} ${Math.round(ratio * 100)}%`;
+  return `${"▰".repeat(filled)}${"▱".repeat(length - filled)} ${Math.round(ratio * 100)}%`;
 }
 
 export function getXpLevel(xp) {
@@ -292,9 +291,8 @@ export async function buildRankEmbed(guild, targetMember, store) {
     .setColor(color)
     .setAuthor({
       name: `${targetMember.displayName}  •  22Hours Ofc Profile`,
-      iconURL: targetMember.displayAvatarURL({ size: 128 }),
+      iconURL: targetMember.displayAvatarURL({ size: 64 }),
     })
-    .setThumbnail(targetMember.displayAvatarURL({ size: 128 }))
     .addFields(
       { name: "Role Saat Ini", value: tierLabel, inline: true },
       { name: "Level & XP", value: `Lv. **${getXpLevel(user.xp)}** · **${user.xp.toLocaleString("id-ID")} XP**`, inline: true },
@@ -304,11 +302,11 @@ export async function buildRankEmbed(guild, targetMember, store) {
   if (!hasFounder && !hasAdmin && !hasMod) {
     embed.addFields(
       {
-        name: `Target Berikutnya → ${hasInner ? "Moderator" : "Inner Circle"}`,
+        name: `✦  Target Berikutnya → ${hasInner ? "Moderator" : "Inner Circle"}`,
         value: [
           `Target: ${nextLabel}`,
-          `**XP:** \`${makeProgressBar(user.xp, targetXp)}\` (${user.xp.toLocaleString("id-ID")}/${targetXp.toLocaleString("id-ID")})`,
-          `**Streak:** \`${makeProgressBar(effectiveStreak, targetStreak)}\` (${effectiveStreak}/${targetStreak} hari)`,
+          `XP \`${makeProgressBar(user.xp, targetXp)}\` · **${user.xp.toLocaleString("id-ID")}**/${targetXp.toLocaleString("id-ID")}`,
+          `🔥 \`${makeProgressBar(effectiveStreak, targetStreak)}\` · **${effectiveStreak}**/${targetStreak} hari`,
         ].join("\n"),
       }
     );
@@ -316,8 +314,8 @@ export async function buildRankEmbed(guild, targetMember, store) {
 
   embed
     .addFields({
-      name: "Aktivitas",
-      value: `${todayStatus}\n💬 Total chat tercatat: **${user.messagesCount}** · 🎙️ Total voice: **${formatVoiceDuration(user.totalVoiceMinutes)}**`,
+      name: "✦  Aktivitas",
+      value: `${todayStatus}\n💬 **${user.messagesCount}** chat  │  🎙️ **${formatVoiceDuration(user.totalVoiceMinutes)}** voice`,
     })
     .setFooter({
       text: `22Hours Ofc  •  Kuota Moderator: ${modCount}/${CONFIG.PROGRESSION.MODERATOR.MAX_QUOTA} • Waktu WIB`,
@@ -328,45 +326,6 @@ export async function buildRankEmbed(guild, targetMember, store) {
 }
 
 export async function buildRankReplyPayload(guild, targetMember, store) {
-  const user = store.getUser(targetMember.id);
-  const today = getWibDateString();
-  const effectiveStreak = store.getEffectiveStreak(targetMember.id);
-  const todayMins = user.todayVoiceDate === today ? user.todayVoiceMinutes : 0;
-  const streakDoneToday = user.lastStreakDate === today;
-  const modCount = await getModeratorCount(guild);
-
-  const roleKey = targetMember.roles.cache.has(CONFIG.ROLES.FOUNDER)
-    ? "FOUNDER"
-    : targetMember.roles.cache.has(CONFIG.ROLES.ADMIN)
-      ? "ADMIN"
-      : targetMember.roles.cache.has(CONFIG.ROLES.MODERATOR)
-        ? "MODERATOR"
-        : targetMember.roles.cache.has(CONFIG.ROLES.INNER_CIRCLE)
-          ? "INNER_CIRCLE"
-          : "MEMBER";
-
-  try {
-    const pngBuffer = await renderRankCardPng({
-      displayName: targetMember.displayName,
-      avatarUrl: targetMember.displayAvatarURL?.({ extension: "png", size: 256 }) ?? null,
-      roleKey,
-      xp: user.xp,
-      level: getXpLevel(user.xp),
-      streak: effectiveStreak,
-      bestStreak: user.bestVoiceStreak,
-      todayVoiceMinutes: todayMins,
-      streakDoneToday,
-      messagesCount: user.messagesCount,
-      totalVoiceMinutes: user.totalVoiceMinutes,
-      modCount,
-      maxModQuota: CONFIG.PROGRESSION.MODERATOR.MAX_QUOTA,
-      formatVoiceDuration,
-    });
-    const attachment = new AttachmentBuilder(pngBuffer, { name: "22hours-profile.png" });
-    return { files: [attachment] };
-  } catch (err) {
-    console.error("[rank-card] Render PNG gagal, fallback ke embed:", err.message);
-    const embed = await buildRankEmbed(guild, targetMember, store);
-    return { embeds: [embed] };
-  }
+  const embed = await buildRankEmbed(guild, targetMember, store);
+  return { embeds: [embed] };
 }

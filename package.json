@@ -14,8 +14,6 @@
     "update-guide": "node scripts/update-guide.mjs"
   },
   "dependencies": {
-    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
-    "@resvg/resvg-wasm": "^2.6.2",
     "discord.js": "^14.18.0"
   }
 }

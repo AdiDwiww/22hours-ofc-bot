@@ -446,20 +446,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
   try {
     if (interaction.commandName === "rank" || interaction.commandName === "streak") {
-      await interaction.deferReply();
       const targetUser = interaction.options.getUser("member") || interaction.user;
       const targetMember =
         interaction.guild.members.cache.get(targetUser.id) ??
         (await interaction.guild.members.fetch(targetUser.id));
       const payload = await buildRankReplyPayload(interaction.guild, targetMember, store);
-      await interaction.editReply(payload);
+      await interaction.reply(payload);
       return;
     }
 
     if (interaction.commandName === "leaderboard") {
-      await interaction.deferReply();
       const payload = await buildDailyRecapPayload(interaction.guild, store);
-      await interaction.editReply(payload);
+      await interaction.reply(payload);
       return;
     }
 
@@ -648,17 +646,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
       }
 
       const sendNow = interaction.options.getBoolean("kirim") ?? false;
-      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       if (sendNow) {
         await postDailyRecap(interaction.guild, store);
-        await interaction.editReply({
-          content: `✅ Kartu visual Leaderboard & Progres Harian berhasil dikirim ke <#${CONFIG.CHANNELS.ANNOUNCEMENTS}>.`,
+        await interaction.reply({
+          content: `✅ Papan Leaderboard & Progres Harian berhasil dikirim ke <#${CONFIG.CHANNELS.ANNOUNCEMENTS}>.`,
+          flags: MessageFlags.Ephemeral,
         });
       } else {
         const payload = await buildDailyRecapPayload(interaction.guild, store);
-        await interaction.editReply({
-          content: "*(Preview Kartu Leaderboard & Progres Harian — hanya tampil ke kamu)*",
+        await interaction.reply({
+          content: "*(Preview Papan Leaderboard & Progres Harian — hanya tampil ke kamu)*",
           ...payload,
+          flags: MessageFlags.Ephemeral,
         });
       }
       return;
