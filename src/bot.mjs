@@ -29,6 +29,7 @@ import {
   checkAndPostDailyRecap,
   postDailyRecap,
 } from "./dailyRecap.mjs";
+import { checkAndSendStreakReminders } from "./streakReminder.mjs";
 import {
   seedDefaultBirthdays,
   checkAndCelebrateBirthdays,
@@ -314,6 +315,10 @@ client.once(Events.ClientReady, async (c) => {
         console.error("[daily-recap-tick] Error:", err.message);
       });
 
+      await checkAndSendStreakReminders(guild, store).catch((err) => {
+        console.error("[streak-reminder-tick] Error:", err.message);
+      });
+
       const activeMembers = [];
       for (const vs of guild.voiceStates.cache.values()) {
         if (!vs.channelId || vs.channelId === CONFIG.CHANNELS.VC_AFK) continue;
@@ -400,6 +405,47 @@ client.on(Events.ShardResume, () => {
 
 // Slash command & DM button handler
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isButton() && interaction.customId.startsWith("selfrole:")) {
+    try {
+      if (!interaction.guild || interaction.guildId !== CONFIG.GUILD_ID) return;
+      const roleId = interaction.customId.slice("selfrole:".length);
+      const allowedTagRoleIds = new Set(Object.values(CONFIG.TAG_ROLES));
+      if (!allowedTagRoleIds.has(roleId)) {
+        await interaction.reply({
+          content: "❌ Role ini tidak tersedia untuk dipilih mandiri.",
+          flags: MessageFlags.Ephemeral,
+        });
+        return;
+      }
+
+      const member =
+        interaction.guild.members.cache.get(interaction.user.id) ??
+        (await interaction.guild.members.fetch(interaction.user.id));
+
+      if (member.roles.cache.has(roleId)) {
+        await member.roles.remove(roleId, "Self-role tag dilepas oleh member");
+        await interaction.reply({
+          content: `❌ Role tag <@&${roleId}> berhasil **dilepas** dari profilmu.`,
+          flags: MessageFlags.Ephemeral,
+        });
+      } else {
+        await member.roles.add(roleId, "Self-role tag diambil oleh member");
+        await interaction.reply({
+          content: `✅ Role tag <@&${roleId}> berhasil **dipasang**! Kamu sekarang bisa di-mention saat ada ajakan sesuai minat ini.`,
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+    } catch (err) {
+      console.error("[button:selfrole] Error:", err.message);
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction
+          .reply({ content: "Gagal memperbarui role tag. Coba lagi sebentar.", flags: MessageFlags.Ephemeral })
+          .catch(() => {});
+      }
+    }
+    return;
+  }
+
   if (interaction.isButton() && interaction.customId === VOICE_DM_TOGGLE_ID) {
     try {
       const nowMuted = store.toggleVoiceDm(interaction.user.id);

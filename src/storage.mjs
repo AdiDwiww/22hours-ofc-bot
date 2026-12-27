@@ -51,6 +51,7 @@ export class ProgressStore {
       voiceSession: null,
       botAfkVoice: null,
       lastDailyReportDate: null,
+      lastStreakReminderDate: null,
     };
     this.load();
   }
@@ -66,6 +67,7 @@ export class ProgressStore {
           voiceSession: parsed.voiceSession && typeof parsed.voiceSession === "object" ? parsed.voiceSession : null,
           botAfkVoice: parsed.botAfkVoice && typeof parsed.botAfkVoice === "object" ? parsed.botAfkVoice : null,
           lastDailyReportDate: typeof parsed.lastDailyReportDate === "string" ? parsed.lastDailyReportDate : null,
+          lastStreakReminderDate: typeof parsed.lastStreakReminderDate === "string" ? parsed.lastStreakReminderDate : null,
         };
       }
     } catch (err) {
@@ -178,6 +180,15 @@ export class ProgressStore {
 
   setLastDailyReportDate(dateStr) {
     this.data.lastDailyReportDate = dateStr;
+    this.save();
+  }
+
+  getLastStreakReminderDate() {
+    return this.data.lastStreakReminderDate ?? null;
+  }
+
+  setLastStreakReminderDate(dateStr) {
+    this.data.lastStreakReminderDate = dateStr;
     this.save();
   }
 
