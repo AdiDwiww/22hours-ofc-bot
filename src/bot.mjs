@@ -20,7 +20,7 @@ import {
   getModeratorCount,
   getGuildMembersCached,
   warmMemberCache,
-  isEligibleForProgression,
+  isEligibleForTracking,
 } from "./progression.mjs";
 import { VoiceNotifier, VOICE_DM_TOGGLE_ID } from "./voiceNotifier.mjs";
 import { VoiceStayManager } from "./voiceStay.mjs";
@@ -349,7 +349,7 @@ client.on(Events.MessageCreate, async (message) => {
 
   // Ignore bot-commands channel for Chat XP so spam commands don't farm XP
   if (message.channel.id === CONFIG.CHANNELS.BOT_COMMANDS) return;
-  if (!isEligibleForProgression(message.member)) return;
+  if (!isEligibleForTracking(message.member)) return;
 
   const user = store.getUser(message.author.id);
   const now = Date.now();

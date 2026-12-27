@@ -70,7 +70,7 @@ async function main() {
               `<#${CONFIG.CHANNELS.VC_LIGA_SUBUH}> — Sesi malam & begadang bareng`,
               `<#${CONFIG.CHANNELS.VC_PODCAST}> — Ngobrol panjang & sesi podcast`,
               `<#${CONFIG.CHANNELS.VC_MUSIC}> — Dengerin musik bareng Jockie Music`,
-              `<#${CONFIG.CHANNELS.VC_AFK}> — Otomatis pindah setelah 15 menit idle`,
+              `<#${CONFIG.CHANNELS.VC_AFK}> — Ruang istirahat saat sedang AFK`,
             ].join("\n"),
           },
           {

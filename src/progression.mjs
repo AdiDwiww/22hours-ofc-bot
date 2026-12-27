@@ -44,12 +44,31 @@ export async function getModeratorCount(guild) {
   return count;
 }
 
+export function formatVoiceDuration(totalMinutes) {
+  if (totalMinutes < 60) return `${totalMinutes} menit`;
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  return mins > 0 ? `${hours} jam ${mins} menit` : `${hours} jam`;
+}
+
+export function isEligibleForTracking(member) {
+  if (!member || member.user.bot) return false;
+  return (
+    member.id === CONFIG.OWNER_ID ||
+    member.roles.cache.has(CONFIG.ROLES.FOUNDER) ||
+    member.roles.cache.has(CONFIG.ROLES.ADMIN) ||
+    member.roles.cache.has(CONFIG.ROLES.MODERATOR) ||
+    member.roles.cache.has(CONFIG.ROLES.INNER_CIRCLE) ||
+    member.roles.cache.has(CONFIG.ROLES.MEMBER)
+  );
+}
+
 export function isEligibleForProgression(member) {
   if (!member || member.user.bot) return false;
   if (member.id === CONFIG.OWNER_ID) return false;
   if (member.roles.cache.has(CONFIG.ROLES.FOUNDER)) return false;
   if (member.roles.cache.has(CONFIG.ROLES.ADMIN)) return false;
-  // Hanya member aktif yang punya salah satu role progression
+  // Hanya member yang ikut jenjang promosi otomatis
   return (
     member.roles.cache.has(CONFIG.ROLES.MEMBER) ||
     member.roles.cache.has(CONFIG.ROLES.INNER_CIRCLE) ||
@@ -169,7 +188,7 @@ export async function evaluatePromotion(guild, member, store) {
 }
 
 export async function recordVoiceMinute(guild, member, store, now = new Date()) {
-  if (!isEligibleForProgression(member)) return;
+  if (!isEligibleForTracking(member)) return;
 
   const user = store.getUser(member.id);
   const today = getWibDateString(now);
@@ -297,7 +316,7 @@ export async function buildRankEmbed(guild, targetMember, store) {
   embed
     .addFields({
       name: "Aktivitas",
-      value: `${todayStatus}\n💬 Total chat tercatat: **${user.messagesCount}** · 🎙️ Total voice: **${user.totalVoiceMinutes} menit**`,
+      value: `${todayStatus}\n💬 Total chat tercatat: **${user.messagesCount}** · 🎙️ Total voice: **${formatVoiceDuration(user.totalVoiceMinutes)}**`,
     })
     .setFooter({
       text: `22Hours Ofc  •  Kuota Moderator: ${modCount}/${CONFIG.PROGRESSION.MODERATOR.MAX_QUOTA} • Waktu WIB`,
